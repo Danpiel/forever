@@ -11,8 +11,9 @@ func (priest *Priest) registerPowerWordShield() {
 		return target.GetOrRegisterAura(spelldata.AuraConfig(weakenedSoul))
 	})
 
-	// Every rank puts up the same shield on a target, so a cast of any rank replaces the one up. The
-	// rank receives credit for added capacity after subtracting the unused shield it replaces.
+	// Every rank puts up the same shield on a target, so a cast of any rank replaces the one up. A heal
+	// counts its whole amount, overhealing included, so a cast counts its shield's whole strength the same
+	// way, as if damage used up the shield it replaces.
 	highest := spellData.PowerWordShield.Highest()
 	schools := core.SpellSchool(highest.AbsorbEffect().Misc)
 	absorbLabel := spelldata.Label(highest.Name + " - " + priest.Label)
@@ -56,12 +57,10 @@ func (priest *Priest) registerPowerWordShield() {
 			// or healing taken.
 			strength = (baseAbsorb.Average() + spell.BonusCoefficient*spell.HealingPower(target)) *
 				spell.DamageMultiplier * spell.DamageMultiplierAdditive
-			absorb := absorbs.Get(target)
-			gained := max(0, strength-absorb.ShieldStrength)
 			castBy[target.UnitIndex] = spell
-			absorb.Activate(sim)
+			absorbs.Get(target).Activate(sim)
 			spell.Shield(target).Activate(sim)
-			spell.RecordShielding(target, gained)
+			spell.RecordShielding(target, strength)
 			spell.SpellMetrics[target.UnitIndex].Hits++
 		}
 

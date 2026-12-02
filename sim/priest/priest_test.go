@@ -254,11 +254,14 @@ func TestDivineAegisMetricsOnlyRecordDirectCriticalHeals(t *testing.T) {
 		for sim.CurrentTime <= until && !sim.Step() {
 		}
 	}
+	// Each shield counts whole, as if damage used up the one before: a capped crit counts the cap again over a
+	// full shield.
+	before := divineAegis.SpellMetrics[target.UnitIndex].TotalShielding
 	fillShield()
-	capacity := divineAegis.SpellMetrics[target.UnitIndex].TotalShielding
+	capped := divineAegis.SpellMetrics[target.UnitIndex].TotalShielding - before
 	fillShield()
-	if got := divineAegis.SpellMetrics[target.UnitIndex].TotalShielding; got != capacity {
-		t.Errorf("refreshing a full Divine Aegis shield changed credited capacity from %v to %v", capacity, got)
+	if got := divineAegis.SpellMetrics[target.UnitIndex].TotalShielding - before; got != 2*capped {
+		t.Errorf("two capped critical heals counted %v shielding, want the cap of %v twice", got, capped)
 	}
 
 	periodicSim, periodicPriest := newDiscSim(t)
@@ -284,7 +287,9 @@ func TestDivineAegisMetricsOnlyRecordDirectCriticalHeals(t *testing.T) {
 	}
 }
 
-func TestPowerWordShieldRecordsAppliedAbsorbOnce(t *testing.T) {
+// A heal counts its whole amount, overhealing included, so every shield counts its whole strength, also one that
+// replaces a shield no damage has touched.
+func TestPowerWordShieldCountsItsWholeStrength(t *testing.T) {
 	sim, priest := newDiscSim(t)
 	target := &priest.Unit
 	shields := spellsMatching(priest, PriestSpellPowerWordShield)
@@ -303,14 +308,15 @@ func TestPowerWordShieldRecordsAppliedAbsorbOnce(t *testing.T) {
 		t.Errorf("Power Word: Shield recorded %d hits for one applied shield, want 1", metrics.Hits)
 	}
 
+	strength := metrics.TotalShielding
 	spell.SkipCastAndApplyEffects(sim, target)
-	if got := spell.SpellMetrics[target.UnitIndex].TotalShielding; got != metrics.TotalShielding {
-		t.Errorf("replacing an unused shield changed credited capacity from %v to %v", metrics.TotalShielding, got)
+	if got := spell.SpellMetrics[target.UnitIndex].TotalShielding; got != 2*strength {
+		t.Errorf("two shields of %v counted %v shielding, want both whole", strength, got)
 	}
 
 	lowerRank.SkipCastAndApplyEffects(sim, target)
-	if got := lowerRank.SpellMetrics[target.UnitIndex].TotalShielding; got != 0 {
-		t.Errorf("replacing an unused shield with a weaker one credited %v capacity, want 0", got)
+	if got := lowerRank.SpellMetrics[target.UnitIndex].TotalShielding; got <= 0 || got >= strength {
+		t.Errorf("a weaker shield over an untouched one counted %v shielding, want its own strength, under %v", got, strength)
 	}
 }
 
