@@ -1,0 +1,15 @@
+siml 1
+spec restoration_druid
+
+priority:
+  cast item.major_mana_potion if current_mana_percent <= 50%
+  cast item.demonic_rune if current_mana_percent <= 50%
+  cast innervate if current_mana_percent <= 40%
+  cast tranquility
+  cast wild_growth_rank3 on random_friendly_target
+  cast swiftmend on random_friendly_target
+  cast rejuvenation_rank11 on random_friendly_target
+      if random_friendly_target.aura(rejuvenation_rank11).is_inactive(include_reaction_time=true)
+  cast regrowth on random_friendly_target
+      if random_friendly_target.aura(regrowth).is_inactive(include_reaction_time=true)
+  cast healing_touch_rank11 on random_friendly_target

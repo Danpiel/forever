@@ -57,7 +57,6 @@ type Druid struct {
 	Shadowmeld           *DruidSpell
 	Rake                 *DruidSpell
 	Ravage               *DruidSpell
-	Rejuvenation         *DruidSpell
 	Rip                  *DruidSpell
 	ShiftingPower        *DruidSpell
 	Shred                *DruidSpell
@@ -65,6 +64,17 @@ type Druid struct {
 	Thorns               *DruidSpell
 	Swipe                *DruidSpell
 	Wrath                *DruidSpell
+
+	// The heals, one entry a rank.
+	HealingTouch []*DruidSpell
+	Regrowth     []*DruidSpell
+	Rejuvenation []*DruidSpell
+	Swiftmend    *DruidSpell
+	Tranquility  []*DruidSpell
+	WildGrowth   []*DruidSpell
+
+	bloom         *DruidSpell
+	swiftmendHots []druidHot
 
 	CatForm      *DruidSpell
 	BearForm     *DruidSpell

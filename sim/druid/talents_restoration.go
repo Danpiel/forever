@@ -81,66 +81,31 @@ func (druid *Druid) applyReflection() {
 	druid.parseTalent(druid.Talents.Reflection, spellData.Reflection)
 }
 
-// TODO: To be implemented. Needs the Forever tooltip and a spellData ladder before
-// the effect can be modelled.
+// The healing of Healing Touch, Regrowth and Tranquility, and the ticks of Rejuvenation and Regrowth.
 func (druid *Druid) applyGiftOfNature() {
-	if druid.Talents.GiftOfNature == 0 {
-		return
-	}
+	druid.parseTalent(druid.Talents.GiftOfNature, spellData.GiftOfNature)
 }
 
-// TODO: To be implemented. The heal on a Rejuvenation or Regrowth expiry needs those heals, which
-// the sim does not register.
-func (druid *Druid) applyBloom() {
-	if !druid.Talents.Bloom {
-		return
-	}
-}
-
-// TODO: To be implemented. Needs the Forever tooltip and a spellData ladder before
-// the effect can be modelled.
+// The mana cost of Healing Touch and Tranquility.
 func (druid *Druid) applyTranquilSpirit() {
-	if druid.Talents.TranquilSpirit == 0 {
-		return
-	}
+	druid.parseTalent(druid.Talents.TranquilSpirit, spellData.TranquilSpirit)
 }
 
-// TODO: To be implemented. Needs the Forever tooltip and a spellData ladder before
-// the effect can be modelled.
+// Rejuvenation's ticks.
 func (druid *Druid) applyImprovedRejuvenation() {
-	if druid.Talents.ImprovedRejuvenation == 0 {
-		return
-	}
+	druid.parseTalent(druid.Talents.ImprovedRejuvenation, spellData.ImprovedRejuvenation)
 }
 
-// TODO: To be implemented. Needs the Forever tooltip and a spellData ladder before
-// the effect can be modelled.
-func (druid *Druid) applySwiftmend() {
-	if !druid.Talents.Swiftmend {
-		return
-	}
-}
-
-// TODO: To be implemented. Needs the Forever tooltip and a spellData ladder before
-// the effect can be modelled.
+// Tranquility's threat and cooldown.
 func (druid *Druid) applyImprovedTranquility() {
-	if druid.Talents.ImprovedTranquility == 0 {
-		return
-	}
+	druid.parseTalent(druid.Talents.ImprovedTranquility, spellData.ImprovedTranquility)
 }
 
-// TODO: To be implemented. Needs the Forever tooltip and a spellData ladder before
-// the effect can be modelled.
+// Regrowth's critical strike chance.
 func (druid *Druid) applyImprovedRegrowth() {
-	if druid.Talents.ImprovedRegrowth == 0 {
-		return
-	}
+	druid.parseTalent(druid.Talents.ImprovedRegrowth, spellData.ImprovedRegrowth)
 }
 
-// TODO: To be implemented. Needs the Forever tooltip and a spellData ladder before
-// the effect can be modelled.
+// The talent teaches Wild Growth, whose ranks RegisterHealingSpells registers with the other heals.
 func (druid *Druid) applyWildGrowth() {
-	if !druid.Talents.WildGrowth {
-		return
-	}
 }

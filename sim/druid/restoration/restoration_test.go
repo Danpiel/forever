@@ -6,6 +6,7 @@ import (
 	"github.com/wowsims/forever/sim/common"
 	"github.com/wowsims/forever/sim/core"
 	"github.com/wowsims/forever/sim/core/proto"
+	"github.com/wowsims/forever/sim/siml"
 )
 
 func init() {
@@ -13,50 +14,68 @@ func init() {
 	common.RegisterAllEffects()
 }
 
-// Stats-only suite: pins the final character stats for each gear preset. The empty APL rotation and
-// the fake prepull (no SkipRotation) make it exercise a full environment reset, the path the UI's stats
-// request takes.
-func TestRestorationDruid(t *testing.T) {
-	t.Skip("class talents and abilities are stubbed pending their Forever implementations; " +
-		"the expected .results numbers cannot be meaningful until then")
-	var generators []core.TestGenerator
-	for _, gearSet := range []string{"preraid", "p3"} {
-		player := core.WithSpec(
-			&proto.Player{
-				Class:         proto.Class_ClassDruid,
-				Race:          proto.Race_RaceTauren,
-				Equipment:     core.GetGearSet("../../../ui/specs/druid/restoration/gear_sets", gearSet).GearSet,
-				Consumables:   FullConsumes,
-				Buffs:         core.FullIndividualBuffs,
-				TalentsString: StandardTalents,
-				Profession1:   proto.Profession_Tailoring,
-				Profession2:   proto.Profession_Enchanting,
-				Rotation:      &proto.APLRotation{Type: proto.APLRotation_TypeAPL},
-			},
-			PlayerOptions,
-		)
-		generators = append(generators, &core.SingleCharacterStatsTestGenerator{
-			Name: gearSet,
-			Request: &proto.ComputeStatsRequest{
-				Raid: core.SinglePlayerRaidProto(player, core.FullPartyBuffs, core.FullRaidBuffs, core.FullDebuffs),
-			},
-		})
+// The Restoration page's default setup, all from defaults.siml: race, professions, talents, gear, rotation,
+// consumables, buffs, target dummies and encounter.
+var defaults = readDefaults()
+
+func readDefaults() *siml.File {
+	f, err := siml.ReadFile("../../../ui/specs/druid/restoration/defaults.siml")
+	if err != nil {
+		panic(err)
 	}
-	core.RunTestSuite(t, t.Name(), generators)
+	return f
 }
 
-// Tree of Life 0/0/61, wowhead's TBC raid build.
-var StandardTalents = "--50333551531522531351"
+// Pins the final character stats of the default gear, and the healing of the default rotation with the Raid
+// healing assignment of a 10-player group: nine target dummies, four in the druid's party and five in a second
+// one. The stats test's empty APL rotation and fake prepull (no SkipRotation) make it exercise a full environment
+// reset, the path the UI's stats request takes.
+func TestRestorationDruid(t *testing.T) {
+	statsPlayer := defaultPlayer()
+	statsPlayer.Rotation = &proto.APLRotation{Type: proto.APLRotation_TypeAPL}
 
-var FullConsumes = &proto.ConsumesSpec{
-	FoodId:        250066, // Soaring Pamplona
-	ResourcePotId: 13444,  // Major Mana Potion
-}
-
-var PlayerOptions = &proto.Player_RestorationDruid{
-	RestorationDruid: &proto.RestorationDruid{
-		Options: &proto.RestorationDruid_Options{
-			ClassOptions: &proto.DruidOptions{},
+	core.RunTestSuite(t, t.Name(), []core.TestGenerator{
+		&core.SingleCharacterStatsTestGenerator{
+			Name: "preraid",
+			Request: &proto.ComputeStatsRequest{
+				Raid: core.SinglePlayerRaidProto(statsPlayer, core.FullPartyBuffs, core.FullRaidBuffs, core.FullDebuffs),
+			},
 		},
-	},
+		&core.SingleDpsTestGenerator{
+			Name:    "RaidHealing10",
+			Request: raidHealingRequest(),
+		},
+	})
+}
+
+func defaultPlayer() *proto.Player {
+	player := defaults.Settings.GetPlayer()
+	return core.WithSpec(
+		&proto.Player{
+			Class:              proto.Class_ClassDruid,
+			Race:               player.GetRace(),
+			Equipment:          defaults.Equipment(),
+			Consumables:        player.GetConsumables(),
+			Buffs:              player.GetBuffs(),
+			TalentsString:      player.GetTalentsString(),
+			Profession1:        player.GetProfession1(),
+			Profession2:        player.GetProfession2(),
+			Rotation:           defaults.Rotation(),
+			DistanceFromTarget: player.GetDistanceFromTarget(),
+			ReactionTimeMs:     player.GetReactionTimeMs(),
+		},
+		player.GetSpec(),
+	)
+}
+
+func raidHealingRequest() *proto.RaidSimRequest {
+	settings := defaults.Settings
+	raid := core.SinglePlayerRaidProto(defaultPlayer(), settings.GetPartyBuffs(), settings.GetRaidBuffs(), settings.GetDebuffs())
+	raid.Parties = append(raid.Parties, &proto.Party{})
+	raid.TargetDummies = settings.GetTargetDummies()
+	return &proto.RaidSimRequest{
+		Raid:       raid,
+		Encounter:  settings.GetEncounter(),
+		SimOptions: core.DefaultSimTestOptions,
+	}
 }
