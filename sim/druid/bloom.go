@@ -20,7 +20,7 @@ func (druid *Druid) applyBloom() {
 
 	config := spelldata.SpellConfig(&druid.Unit, bloomRank,
 		spelldata.Magic(core.ProcMaskSpellHealing), spelldata.Proc(), spelldata.Triggered())
-	// The passive talent row states no defense type; the heal is a magic one like the heals it follows.
+	// The talent states no defense type in game files; the heal is a magic one like the heals it follows.
 	config.DefenseType = core.DefenseTypeMagic
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 		spell.CalcAndDealHealing(sim, target, spiritShare*druid.GetStat(stats.Spirit), spell.OutcomeHealingCrit)

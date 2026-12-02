@@ -1,0 +1,8 @@
+dps_results: {
+ key: "TestHolyPaladinRaidHealing-Default"
+ value: {
+  tps: 96.31988
+  dtps: 8.88474
+  hps: 325.53646
+ }
+}

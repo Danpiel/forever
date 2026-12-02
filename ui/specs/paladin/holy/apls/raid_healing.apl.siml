@@ -1,0 +1,21 @@
+siml 1
+spec holy_paladin
+
+// Mana pacing: the paladin casts a heal only when the mana left after paying for it stays above a line that falls
+// from full mana at the pull to empty at the end of the fight, so its mana is about half full on average and runs
+// out as the fight ends. Below the line it waits and regenerates. The line sits $pace_slack under the share of the
+// fight still to go, so the first casts need no wait and the last mana is used.
+var ${pace slack} = 10%
+def paced(x) =
+    current_mana - spell(x).current_cost >= max_mana * (remaining_time_percent - $pace_slack)
+
+priority:
+  cast item.major_mana_potion if current_mana <= max_mana - 2250
+  cast item.demonic_rune if current_mana <= max_mana - 1500
+  cast lights_vigil on self if paced(lights_vigil) and spell(holy_shock_25903).is_ready
+  cast holy_shock_25903 on self if paced(holy_shock_25903) and aura(lights_vigil).is_active
+  cast holy_shock_25903 on random_friendly_target if paced(holy_shock_25903)
+  cast divine_favor if paced(holy_light_rank9)
+  cast holy_light_rank9 on random_friendly_target if paced(holy_light_rank9)
+  cast flash_of_light on random_friendly_target if paced(flash_of_light)
+  wait 500ms

@@ -62,7 +62,7 @@ func partyHealTargets(party *core.Party) []*core.Unit {
 }
 
 // A heal over time of the druid's on a friendly target: each tick heals at the stats in force at the tick, and
-// crits where the row lets a periodic effect crit.
+// crits where the spell lets a periodic effect crit.
 func (druid *Druid) hotConfig(rank *spelldata.Spell, tick *spelldata.Effect, opts ...spelldata.AuraOpt) core.DotConfig {
 	outcome := func(dot *core.Dot) core.OutcomeApplier { return dot.OutcomeTick }
 	if rank.PeriodicCanCrit() && !rank.CannotCrit() {
