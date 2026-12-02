@@ -180,150 +180,6 @@
 													"rhs": {
 														"spellCurrentCost": {
 															"spellId": {
-																"spellId": 10899,
-																"rank": 8
-															}
-														}
-													}
-												}
-											},
-											"rhs": {
-												"math": {
-													"op": "OpMul",
-													"lhs": {
-														"maxMana": {}
-													},
-													"rhs": {
-														"math": {
-															"op": "OpSub",
-															"lhs": {
-																"remainingTimePercent": {}
-															},
-															"rhs": {
-																"variableRef": {
-																	"name": "pace slack"
-																}
-															}
-														}
-													}
-												}
-											}
-										}
-									},
-									{
-										"auraIsInactive": {
-											"sourceUnit": {
-												"type": "RandomFriendlyTarget"
-											},
-											"auraId": {
-												"spellId": 6788
-											},
-											"includeReactionTime": true
-										}
-									}
-								]
-							}
-						},
-						"castSpell": {
-							"spellId": {
-								"spellId": 10899,
-								"rank": 8
-							},
-							"target": {
-								"type": "RandomFriendlyTarget"
-							}
-						}
-					}
-				},
-				{
-					"action": {
-						"condition": {
-							"and": {
-								"vals": [
-									{
-										"cmp": {
-											"op": "OpGe",
-											"lhs": {
-												"math": {
-													"op": "OpSub",
-													"lhs": {
-														"currentMana": {}
-													},
-													"rhs": {
-														"spellCurrentCost": {
-															"spellId": {
-																"spellId": 10928,
-																"rank": 8
-															}
-														}
-													}
-												}
-											},
-											"rhs": {
-												"math": {
-													"op": "OpMul",
-													"lhs": {
-														"maxMana": {}
-													},
-													"rhs": {
-														"math": {
-															"op": "OpSub",
-															"lhs": {
-																"remainingTimePercent": {}
-															},
-															"rhs": {
-																"variableRef": {
-																	"name": "pace slack"
-																}
-															}
-														}
-													}
-												}
-											}
-										}
-									},
-									{
-										"auraIsInactive": {
-											"sourceUnit": {
-												"type": "RandomFriendlyTarget"
-											},
-											"auraId": {
-												"spellId": 10928
-											},
-											"includeReactionTime": true
-										}
-									}
-								]
-							}
-						},
-						"castSpell": {
-							"spellId": {
-								"spellId": 10928,
-								"rank": 8
-							},
-							"target": {
-								"type": "RandomFriendlyTarget"
-							}
-						}
-					}
-				},
-				{
-					"action": {
-						"condition": {
-							"and": {
-								"vals": [
-									{
-										"cmp": {
-											"op": "OpGe",
-											"lhs": {
-												"math": {
-													"op": "OpSub",
-													"lhs": {
-														"currentMana": {}
-													},
-													"rhs": {
-														"spellCurrentCost": {
-															"spellId": {
 																"spellId": 1316991,
 																"tag": 1,
 																"rank": 4
@@ -382,51 +238,68 @@
 				{
 					"action": {
 						"condition": {
-							"cmp": {
-								"op": "OpGe",
-								"lhs": {
-									"math": {
-										"op": "OpSub",
-										"lhs": {
-											"currentMana": {}
-										},
-										"rhs": {
-											"spellCurrentCost": {
-												"spellId": {
-													"spellId": 6063,
-													"rank": 3
+							"and": {
+								"vals": [
+									{
+										"cmp": {
+											"op": "OpGe",
+											"lhs": {
+												"math": {
+													"op": "OpSub",
+													"lhs": {
+														"currentMana": {}
+													},
+													"rhs": {
+														"spellCurrentCost": {
+															"spellId": {
+																"spellId": 10927,
+																"rank": 7
+															}
+														}
+													}
 												}
-											}
-										}
-									}
-								},
-								"rhs": {
-									"math": {
-										"op": "OpMul",
-										"lhs": {
-											"maxMana": {}
-										},
-										"rhs": {
-											"math": {
-												"op": "OpSub",
-												"lhs": {
-													"remainingTimePercent": {}
-												},
-												"rhs": {
-													"variableRef": {
-														"name": "pace slack"
+											},
+											"rhs": {
+												"math": {
+													"op": "OpMul",
+													"lhs": {
+														"maxMana": {}
+													},
+													"rhs": {
+														"math": {
+															"op": "OpSub",
+															"lhs": {
+																"remainingTimePercent": {}
+															},
+															"rhs": {
+																"variableRef": {
+																	"name": "pace slack"
+																}
+															}
+														}
 													}
 												}
 											}
 										}
+									},
+									{
+										"auraIsInactive": {
+											"sourceUnit": {
+												"type": "RandomFriendlyTarget"
+											},
+											"auraId": {
+												"spellId": 10927
+											},
+											"includeReactionTime": true
+										}
 									}
-								}
+								]
 							}
 						},
 						"castSpell": {
 							"spellId": {
-								"spellId": 6063,
-								"rank": 3
+								"spellId": 10927,
+								"rank": 7
 							},
 							"target": {
 								"type": "RandomFriendlyTarget"
