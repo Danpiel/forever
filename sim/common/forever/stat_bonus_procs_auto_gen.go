@@ -3131,7 +3131,7 @@ func RegisterAllProcs() {
 
 	// Hurls a fiery ball that causes 300 Fire damage and an additional 100 damage over 8s.
 	// https://www.wowhead.com/forever/spell=16415
-	// trigger 16415 (0.95 ppm on the item, core.CallbackEmpty, core.ProcMaskUnknown)
+	// trigger 16415 (1 ppm on the item, core.CallbackEmpty, core.ProcMaskUnknown)
 	shared.NewSpellDataDamageProc(shared.SpellDataProc{TriggerSpellID: 16415, BuffSpellID: 16415, IsWeaponProc: true},
 		[]shared.ItemVariant{
 			{ItemID: 2915, ItemName: "Taran Icebreaker"},
@@ -3159,14 +3159,6 @@ func RegisterAllProcs() {
 	shared.NewSpellDataDamageProc(shared.SpellDataProc{TriggerSpellID: 16400, BuffSpellID: 16400, IsWeaponProc: true},
 		[]shared.ItemVariant{
 			{ItemID: 4449, ItemName: "Naraxis' Fang"},
-		})
-
-	// Smite your target with the power of the holy spring, inflicting 56 Holy damage.
-	// https://www.wowhead.com/forever/spell=1312330
-	// trigger 1326019 (every time, core.CallbackOnCastComplete, core.ProcMaskSpellDamage) -> buff 1312330
-	shared.NewSpellDataDamageProc(shared.SpellDataProc{TriggerSpellID: 1326019, BuffSpellID: 1312330},
-		[]shared.ItemVariant{
-			{ItemID: 5028, ItemName: "Lord Sakrasis' Scepter"},
 		})
 
 	// Poisons target for 6 Nature damage every 3.0 sec for 15s.
@@ -4040,7 +4032,7 @@ func RegisterAllProcs() {
 
 	// Blasts a target for 45 Frost damage.
 	// https://www.wowhead.com/forever/spell=18398
-	// trigger 18398 (1.3 ppm on the item, core.CallbackEmpty, core.ProcMaskUnknown)
+	// trigger 18398 (1.35 ppm on the item, core.CallbackEmpty, core.ProcMaskUnknown)
 	shared.NewSpellDataDamageProc(shared.SpellDataProc{TriggerSpellID: 18398, BuffSpellID: 18398, IsWeaponProc: true},
 		[]shared.ItemVariant{
 			{ItemID: 19099, ItemName: "Glacial Blade"},

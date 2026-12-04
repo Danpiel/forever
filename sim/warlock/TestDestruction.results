@@ -16,7 +16,7 @@ character_stats_results: {
   final_stats: 0
   final_stats: 234
   final_stats: 333
-  final_stats: 100
+  final_stats: 90
   final_stats: 0
   final_stats: 50
   final_stats: 42
@@ -574,6 +574,14 @@ dps_results: {
   dps: 948.47597
   tps: 744.5092
   dtps: 10.36523
+ }
+}
+dps_results: {
+ key: "TestDestruction-AllItems-EnchantWeapon-IcyChill-1894"
+ value: {
+  dps: 903.67091
+  tps: 708.9676
+  dtps: 9.69098
  }
 }
 dps_results: {
@@ -1164,8 +1172,9 @@ dps_results: {
  key: "TestDestruction-AllItems-NecropileRaiment"
  value: {
   dps: 901.21457
-  tps: 708.40892
+  tps: 709.38286
   dtps: 10.01846
+  hps: 2.64911
  }
 }
 dps_results: {
