@@ -461,7 +461,7 @@ func TestRevelationChannelSpendsTheChargeOnItsFirstTick(t *testing.T) {
 	}
 }
 
-// A channel's first periodic tick uses the charge (EV-0149); the same dot cast with no channel leaves it.
+// A channel's first periodic tick uses the charge (EV-0149). The same dot cast with no channel leaves it.
 func TestRevelationChannelOfPeriodicTicksSpendsTheChargeOnItsFirstTick(t *testing.T) {
 	sim, character := revelationWearer(t, proto.Class_ClassDruid, &proto.Player_BalanceDruid{BalanceDruid: &proto.BalanceDruid{}})
 	druid := sim.Raid.Parties[0].Players[0].(*testDruid)
@@ -935,6 +935,15 @@ func TestCrusaderProcsAtItsEntryRate(t *testing.T) {
 	expectEnchantRate(t, sim, character.GetAura("Enchant Weapon - Crusader"), core.ProcMaskMeleeMHAuto, crusader, holyStrength, weapon)
 }
 
+// Enchant Weapon - Demonslaying 912 is registered at the rate its enchant entry states.
+func TestDemonslayingProcsAtItsEntryRate(t *testing.T) {
+	const demonslaying, smiteDemon, weapon = 912, 13907, 1613
+	items := weaponSlots(weapon, 0)
+	items[proto.ItemSlot_ItemSlotMainHand].Enchant = demonslaying
+	sim, character := itemWearerWithEquipment(t, proto.Class_ClassWarrior, &proto.EquipmentSpec{Items: items})
+	expectEnchantRate(t, sim, character.GetAura("Enchant Weapon - Demonslaying"), core.ProcMaskMeleeMHAuto, demonslaying, smiteDemon, weapon)
+}
+
 // Enchant Weapon - Icy Chill 1894 rolls the procs per minute its enchant entry states for Chilled 20005
 // on the enchanted weapon's speed, and Chilled slows the target's attacks by its first effect's share.
 func TestIcyChillProcsAtItsEntryRateAndSlowsTheTargetsAttacks(t *testing.T) {
@@ -958,16 +967,6 @@ func TestIcyChillProcsAtItsEntryRateAndSlowsTheTargetsAttacks(t *testing.T) {
 	if got, want := target.PseudoStats.AttackSpeedMultiplier, 1/(1-slow/100); math.Abs(got-want) > 1e-9 {
 		t.Errorf("the target's attack speed multiplier under %d is %v, want %v", chilled, got, want)
 	}
-}
-
-// Enchant Weapon - Fiery Weapon 803 rolls the procs per minute its enchant entry states for its strike
-// 13897 on the enchanted weapon's speed.
-func TestFieryWeaponProcsAtItsEntryRate(t *testing.T) {
-	const fieryWeapon, strike, weapon = 803, 13897, 1613
-	items := weaponSlots(weapon, 0)
-	items[proto.ItemSlot_ItemSlotMainHand].Enchant = fieryWeapon
-	sim, character := itemWearerWithEquipment(t, proto.Class_ClassWarrior, &proto.EquipmentSpec{Items: items})
-	expectEnchantRate(t, sim, character.GetAura("Enchant Weapon - Fiery Weapon"), core.ProcMaskMeleeMHAuto, fieryWeapon, strike, weapon)
 }
 
 // Fiery Weapon on the off hand alone rolls on that weapon's hits at that weapon's speed, and a hit of

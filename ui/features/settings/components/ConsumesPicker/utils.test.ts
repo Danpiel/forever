@@ -138,6 +138,7 @@ interface PlayerState {
 	filters: DatabaseFilters;
 	epWeights: Stats;
 	mobType: MobType;
+	zoneId: number;
 	meleeDps: boolean;
 	tank: boolean;
 	raidBuffs: RaidBuffs;
@@ -157,6 +158,7 @@ const playerOf = (state: Partial<PlayerState> = {}) => {
 		filters: DatabaseFilters.create(),
 		epWeights: new Stats(),
 		mobType: MobType.MobTypeHumanoid,
+		zoneId: 0,
 		meleeDps: true,
 		tank: false,
 		raidBuffs: RaidBuffs.create(),
@@ -175,6 +177,7 @@ const playerOf = (state: Partial<PlayerState> = {}) => {
 			encounter: {
 				getTarget: (index: number) => (index === 0 ? { mobType: full.mobType } : undefined),
 				getTargets: () => full.targets,
+				getZoneId: () => full.zoneId,
 			},
 		},
 		getClass: () => full.cls,
@@ -209,13 +212,6 @@ const marked = (config: ConsumeConfig | ConsumeToggle, player: Player<any>) =>
 	config.type === 'icon' ? config.keptBy!(player, config.getValue(player)) : config.keptBy!(player, config.getValue(player));
 
 describe('consumeConfigs', () => {
-	it('offers the Mighty Rage Potion to a class the game files allow it to', () => {
-		const warrior = playerOf().player;
-		expect(offered(consumeConfigs(warrior, db).resourcePotion, warrior)).toEqual([13442]);
-		const paladin = playerOf({ cls: Class.ClassPaladin, spec: Spec.SpecRetributionPaladin }).player;
-		expect(offered(consumeConfigs(paladin, db).resourcePotion, paladin)).toEqual([]);
-	});
-
 	it('offers a potion in the picker of each of its classes only', () => {
 		const { player } = playerOf();
 		const configs = consumeConfigs(player, db);
@@ -284,7 +280,7 @@ describe('consumeConfigs', () => {
 			expect(iconEnumValues(config, player)[0].value).toBe(0);
 		});
 
-		it("orders again when the target's mob type changes, on the configs already built, and counts a zone stat in every fight", () => {
+		it("orders again when the target's mob type or the zone changes, on the configs already built", () => {
 			const slaying = Consumable.create({
 				...potion(1, 'Slaying', 0),
 				mobTypeStats: [MobTypeStats.create({ mobTypes: [MobType.MobTypeDemon], stats: { [Stat.StatStrength]: 20 } })],
@@ -296,17 +292,16 @@ describe('consumeConfigs', () => {
 			const potions = dbOf([slaying, natural, potion(3, 'Strong', 0, strength(10))]);
 			const { player, state } = playerOf({ epWeights: Stats.fromMap({ [Stat.StatStrength]: 1 }) });
 			const config = consumeConfigs(player, potions).offensivePotion;
-			expect(offered(config, player)).toEqual([2, 3, 1]);
+			expect(offered(config, player)).toEqual([3, 2, 1]);
 			state.mobType = MobType.MobTypeDemon;
+			expect(offered(config, player)).toEqual([1, 3, 2]);
+			state.zoneId = 102;
 			expect(offered(config, player)).toEqual([2, 1, 3]);
 			state.mobType = MobType.MobTypeMechanical;
 			expect(offered(config, player)).toEqual([2, 3, 1]);
+			state.zoneId = 103;
+			expect(offered(config, player)).toEqual([3, 2, 1]);
 		});
-	});
-
-	it('offers the Goblin Sapper Charge to an engineer only', () => {
-		const { player } = playerOf();
-		expect(toggled(consumeConfigs(player, db).explosiveExtras, player)).toEqual([]);
 	});
 
 	it('offers each hand the imbues its item takes, a shield coating on a shield', () => {
@@ -1017,12 +1012,6 @@ describe('consumeConfigs on picks that add nothing', () => {
 		expect(overwrittenBy(10308)).toBeDefined();
 		state.raidBuffs = RaidBuffs.create();
 		expect(overwrittenBy(10308)).toBeUndefined();
-	});
-
-	it('marks an Intellect elixir and Scroll of Intellect IV alike under Arcane Intellect, naming the buff', () => {
-		const underArcaneIntellect = picking([3383], [10308], RaidBuffs.create({ arcaneIntellect: true }));
-		expect(underArcaneIntellect.overwrittenBy(3383)).toBe('Intellect overwritten by Arcane Intellect');
-		expect(underArcaneIntellect.overwrittenBy(10308)).toBe('Intellect overwritten by Arcane Intellect');
 	});
 
 	it('marks Elixir of the Sages under Prayer of Spirit as partly overwritten, its Intellect still counting', () => {

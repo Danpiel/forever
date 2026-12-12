@@ -1,8 +1,8 @@
 dps_results: {
  key: "TestRestorationShamanRaidHealing-Default"
  value: {
-  tps: 290.85485
-  dtps: 6.81512
-  hps: 667.87185
+  tps: 279.68286
+  dtps: 7.40871
+  hps: 640.26265
  }
 }
