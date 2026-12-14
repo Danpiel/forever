@@ -799,12 +799,6 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		]
 	],
 	[
-		15853, // Windreaper
-		[
-			"Inflicts 21 Nature damage every 2.0 sec for 10s.", // 20586 - https://www.wowhead.com/forever/spell=20586
-		]
-	],
-	[
 		16004, // Dark Iron Rifle
 		[
 			"Fires a Shadow Shot at the target for 26 Shadow damage.", // 29641 - https://www.wowhead.com/forever/spell=29641
@@ -923,12 +917,6 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		[
 			"Reduces the duration of all poison effects applied to you by 10%.", // 1294777 - https://www.wowhead.com/forever/spell=1294777
 			"Removes 1 poison effect.", // 21954 - https://www.wowhead.com/forever/spell=21954
-		]
-	],
-	[
-		18348, // Quel'Serrar
-		[
-			"Grants the wielder 13 Defense, 300 Armor, 30 Attack Power, and 36 additional Attack Power against Dragonkin for 10s.", // 22850 - https://www.wowhead.com/forever/spell=22850
 		]
 	],
 	[
@@ -2214,24 +2202,6 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		]
 	],
 	[
-		278217, // Wyr'raendor, the Rotcleaver
-		[
-			"Deal 126 Nature damage to the target and their nearest ally. Deals 3 times as much damage to Plants and Undead.", // 1306622 - https://www.wowhead.com/forever/spell=1306622
-		]
-	],
-	[
-		278224, // Yjn'raathma, Sword of the Still Wind
-		[
-			"Blasts a target for 84 Frost damage. In Snowy areas, also deals an additional 84 Fire damage.", // 1306933 - https://www.wowhead.com/forever/spell=1306933
-		]
-	],
-	[
-		278229, // Soulrip Staff
-		[
-			"Chance on harmful spell cast to deal 98 Shadow damage to the target and drain 98 Mana. Deals 3 times as much damage to Undead. ", // 1307288 - https://www.wowhead.com/forever/spell=1307288
-		]
-	],
-	[
 		278237, // Mask of Festering Madness
 		[
 			"Reduces the duration of all Disease effects applied to you by 15%.", // 1306607 - https://www.wowhead.com/forever/spell=1306607
@@ -2248,12 +2218,6 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		[
 			"Increases melee attack range by 1 yds.", // 1306686 - https://www.wowhead.com/forever/spell=1306686
 			"", // 1306687 - https://www.wowhead.com/forever/spell=1306687
-		]
-	],
-	[
-		278304, // Prism of Duality
-		[
-			"Chance on harmful spellcast to deal 154 Nature or Arcane damage. Deals 3 times as much damage to Elves.", // 1308128 - https://www.wowhead.com/forever/spell=1308128
 		]
 	],
 	[
@@ -2275,21 +2239,9 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		]
 	],
 	[
-		278461, // Secare'alas, Edge of Shattering Skies
-		[
-			"Deal 61 Nature damage to the target. Deals 3 times as much damage to Dragonkin and Winged enemies.", // 1307696 - https://www.wowhead.com/forever/spell=1307696
-		]
-	],
-	[
 		278551, // Matron's Call
 		[
 			"Healing spells have a chance to call forth an Onyxia Whelpling to protect you in battle for 15s.", // 1305732 - https://www.wowhead.com/forever/spell=1305732
-		]
-	],
-	[
-		278661, // Hexcalibur
-		[
-			"Increases damage and healing done by magical spells and effects by up to 50 for 10s.", // 1308843 - https://www.wowhead.com/forever/spell=1308843
 		]
 	],
 	[
@@ -2326,12 +2278,6 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		280074, // Scalding Flamehoof
 		[
 			"Increases Fire damage taken by 14% and movement speed by 14% for 20s.", // 1309551 - https://www.wowhead.com/forever/spell=1309551
-		]
-	],
-	[
-		280207, // Amalgamation Splitter
-		[
-			"Split the target in two, inflicting 70 Shadow damage over 5s. Deals 3 times as much damage if applied while in front of the target.", // 1308463 - https://www.wowhead.com/forever/spell=1308463
 		]
 	],
 	[
