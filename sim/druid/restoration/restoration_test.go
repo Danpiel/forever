@@ -28,7 +28,7 @@ func readDefaults() *siml.File {
 
 // Pins the final character stats of the default gear, and the healing of the default rotation with the Raid
 // healing assignment of a 10-player group: nine target dummies, four in the druid's party and five in a second
-// one. The stats test's empty APL rotation and fake prepull (no SkipRotation) make it exercise a full environment
+// one, and with the Tank healing assignment on the tank-healing rotation. The stats test's empty APL rotation and fake prepull (no SkipRotation) make it exercise a full environment
 // reset, the path the UI's stats request takes.
 func TestRestorationDruid(t *testing.T) {
 	statsPlayer := defaultPlayer()
@@ -44,6 +44,10 @@ func TestRestorationDruid(t *testing.T) {
 		&core.SingleDpsTestGenerator{
 			Name:    "RaidHealing10",
 			Request: raidHealingRequest(),
+		},
+		&core.SingleDpsTestGenerator{
+			Name:    "TankHealing10",
+			Request: tankHealingSetup(t, raidHealingRequest(), "../../../ui/specs/druid/restoration/apls/tank_healing.apl.siml"),
 		},
 	})
 }
@@ -78,4 +82,18 @@ func raidHealingRequest() *proto.RaidSimRequest {
 		Encounter:  settings.GetEncounter(),
 		SimOptions: core.DefaultSimTestOptions,
 	}
+}
+
+// The request with the Tank healing assignment of a 10-player group: one target dummy, the tank, in the healer's
+// party, healed by the rotation in apl.
+func tankHealingSetup(t *testing.T, req *proto.RaidSimRequest, apl string) *proto.RaidSimRequest {
+	t.Helper()
+	f, err := siml.ReadFile(apl)
+	if err != nil {
+		t.Fatal(err)
+	}
+	req.Raid.Parties[0].Players[0].Rotation = f.Settings.GetPlayer().GetRotation()
+	req.Raid.Parties = req.Raid.Parties[:1]
+	req.Raid.TargetDummies = 1
+	return req
 }
