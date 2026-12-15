@@ -230,7 +230,7 @@
 								"rank": 4
 							},
 							"target": {
-								"type": "RandomFriendlyTarget"
+								"type": "MostInjuredFriendlyTarget"
 							}
 						}
 					}
@@ -285,7 +285,7 @@
 									{
 										"auraIsInactive": {
 											"sourceUnit": {
-												"type": "RandomFriendlyTarget"
+												"type": "MostInjuredFriendlyTarget"
 											},
 											"auraId": {
 												"spellId": 10927
@@ -302,7 +302,7 @@
 								"rank": 7
 							},
 							"target": {
-								"type": "RandomFriendlyTarget"
+								"type": "MostInjuredFriendlyTarget"
 							}
 						}
 					}

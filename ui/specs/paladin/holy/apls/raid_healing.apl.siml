@@ -14,8 +14,8 @@ priority:
   cast item.demonic_rune if current_mana <= max_mana - 1500
   cast lights_vigil on self if paced(lights_vigil) and spell(holy_shock_25903).is_ready
   cast holy_shock_25903 on self if paced(holy_shock_25903) and aura(lights_vigil).is_active
-  cast holy_shock_25903 on random_friendly_target if paced(holy_shock_25903)
+  cast holy_shock_25903 on most_injured_friendly_target if paced(holy_shock_25903)
   cast divine_favor if paced(holy_light_rank9)
-  cast holy_light_rank9 on random_friendly_target if paced(holy_light_rank9)
-  cast flash_of_light on random_friendly_target if paced(flash_of_light)
+  cast holy_light_rank9 on most_injured_friendly_target if paced(holy_light_rank9)
+  cast flash_of_light on most_injured_friendly_target if paced(flash_of_light)
   wait 500ms

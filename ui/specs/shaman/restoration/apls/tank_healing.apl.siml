@@ -15,8 +15,8 @@ priority:
   cast item.major_mana_potion if current_mana <= max_mana - 2250
   cast item.demonic_rune if current_mana <= max_mana - 1500
   cast mana_tide_totem if current_mana_percent <= 75%
-  cast riptide on random_friendly_target
+  cast riptide on most_injured_friendly_target
       if paced(riptide)
-      and random_friendly_target.aura(riptide).is_inactive(include_reaction_time=true)
-  cast healing_wave_rank10 on random_friendly_target if paced(healing_wave_rank10)
+      and most_injured_friendly_target.aura(riptide).is_inactive(include_reaction_time=true)
+  cast healing_wave_rank10 on most_injured_friendly_target if paced(healing_wave_rank10)
   wait 500ms

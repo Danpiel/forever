@@ -12,13 +12,13 @@ def paced(x) =
 priority:
   cast item.major_mana_potion if current_mana <= max_mana - 2250
   cast item.demonic_rune if current_mana <= max_mana - 1500
-  cast renew_rank8 on random_friendly_target
+  cast renew_rank8 on most_injured_friendly_target
       if paced(renew_rank8)
-      and random_friendly_target.aura(renew_10928).is_inactive(include_reaction_time=true)
-  cast prayer_of_mending on random_friendly_target
+      and most_injured_friendly_target.aura(renew_10928).is_inactive(include_reaction_time=true)
+  cast prayer_of_mending on most_injured_friendly_target
       if paced(prayer_of_mending)
       and spell(prayer_of_mending).can_cast
-  sequence "Litany" [cast flash_heal_rank5 on random_friendly_target, cast heal on random_friendly_target]
+  sequence "Litany" [cast flash_heal_rank5 on most_injured_friendly_target, cast heal on most_injured_friendly_target]
       if paced(heal)
   reset_sequence("Litany") if sequence("Litany").is_complete
   wait 500ms
