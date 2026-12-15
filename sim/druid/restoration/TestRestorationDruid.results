@@ -5,7 +5,7 @@ character_stats_results: {
   final_stats: 194
   final_stats: 358
   final_stats: 286
-  final_stats: 1075
+  final_stats: 1095
   final_stats: 327
   final_stats: 0
   final_stats: 0
@@ -32,7 +32,7 @@ character_stats_results: {
   final_stats: 0
   final_stats: 6901.65
   final_stats: 5254
-  final_stats: 97
+  final_stats: 107
   final_stats: 27
   final_stats: 27
   final_stats: 27
@@ -57,8 +57,16 @@ character_stats_results: {
 dps_results: {
  key: "TestRestorationDruid-RaidHealing10"
  value: {
-  tps: 491.86088
+  tps: 505.17891
   dtps: 9.97204
-  hps: 1105.37286
+  hps: 1140.53388
+ }
+}
+dps_results: {
+ key: "TestRestorationDruid-TankHealing10"
+ value: {
+  tps: 479.99545
+  dtps: 9.97204
+  hps: 956.40051
  }
 }
