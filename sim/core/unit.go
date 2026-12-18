@@ -63,6 +63,7 @@ type Unit struct {
 	BleedImmune    bool // A bleed misses this unit, and its Dot does not land (SpellFlagBleed).
 	StunImmune     bool // A stun misses this unit whole (SpellFlagStun), and stun auras do not land: a raid boss.
 	CreatureFamily proto.CreatureFamily
+	CreatureMana   bool // An enemy with mana to drain, a Paladin-class creature (EV-0303). Its pool never runs dry.
 
 	// Amount of time it takes for the human agent to react to in-game events.
 	ReactionTime    time.Duration
@@ -337,6 +338,16 @@ func (unit *Unit) AddDynamicDamageTakenModifier(ddtm DynamicDamageTakenModifier)
 		panic("Already finalized, cannot add dynamic damage taken modifier!")
 	}
 	unit.DynamicDamageTakenModifiers = append(unit.DynamicDamageTakenModifiers, ddtm)
+}
+
+// AddDynamicDamageTakenModifier for an effect that keeps a hit from reaching the unit. The modifier runs before those
+// added so far, the absorb shields of items, consumables and the healing model among them, so no shield absorbs any of
+// the hit.
+func (unit *Unit) AddDynamicDamageTakenModifierFirst(ddtm DynamicDamageTakenModifier) {
+	if unit.Env != nil && unit.Env.IsFinalized() {
+		panic("Already finalized, cannot add dynamic damage taken modifier!")
+	}
+	unit.DynamicDamageTakenModifiers = slices.Insert(unit.DynamicDamageTakenModifiers, 0, ddtm)
 }
 
 func (unit *Unit) AddDynamicHealingTakenModifier(dhtm DynamicHealingTakenModifier) {

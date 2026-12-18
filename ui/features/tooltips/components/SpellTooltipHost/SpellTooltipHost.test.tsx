@@ -15,9 +15,9 @@ vi.mock('@sim/hooks/usePlayerStore', () => ({ usePlayerStore: (field: string) =>
 const ui = vi.hoisted(() => ({ staticTooltips: false }) as Record<string, unknown>);
 vi.mock('@sim/hooks/useUiStore', () => ({ useUiStore: (field: string) => ui[field] }));
 
-// The link is for a tooltip a tap opens.
+// The link is for a tooltip a tap opens; one the pointer opens names the click that opens the page.
 const pointer = vi.hoisted(() => ({ hover: false }));
-vi.mock('../../../../shared/pointer', () => ({ hasHover: () => pointer.hover }));
+vi.mock('../../../../shared/pointer', async original => ({ ...(await original<object>()), hasHover: () => pointer.hover }));
 
 const { SpellTooltipHost } = await import('./SpellTooltipHost');
 
@@ -109,16 +109,78 @@ describe('SpellTooltipHost', () => {
 	});
 
 	it('links an enchant to the spell that applies it', async () => {
-		renderHost(<span {...enchantTooltipAnchor({ effectId: AGILITY_EFFECT, spellId: AGILITY_SPELL, itemId: 0 })}>Agility</span>);
+		renderHost(<span {...enchantTooltipAnchor(ENCHANTS[0])}>Agility</span>);
 		const link = await linkOf(screen.getByText('Agility'));
 		expect(screen.getByTestId('enchant-tooltip').contains(link)).toBe(true);
 		expect(link.getAttribute('href')).toContain(`/spell=${AGILITY_SPELL}`);
 	});
 
-	it('has no link with hover, where the pointer cannot reach it', async () => {
+	it('names the click that opens the page in place of the link with hover, where the pointer cannot reach it', async () => {
 		pointer.hover = true;
 		renderHost(<span {...spellTooltipAnchor(FIREBALL)}>Fireball</span>);
 		fireEvent.mouseOver(screen.getByText('Fireball'));
-		expect((await screen.findByTestId('spell-tooltip')).querySelector('a')).toBeNull();
+		const tooltip = await screen.findByTestId('spell-tooltip');
+		expect(tooltip.querySelector('a')).toBeNull();
+		expect(tooltip.textContent).toContain(i18n.t('wowhead_hint', { ns: 'tooltips', key: 'Ctrl' }));
+	});
+
+	// The test's browser is no Apple system, so Ctrl is the key.
+	describe('a Ctrl click on an anchor', () => {
+		const open = vi.fn();
+		beforeEach(() => {
+			pointer.hover = true;
+			open.mockReset();
+			vi.stubGlobal('open', open);
+		});
+
+		it('opens its page in a new tab in place of its own click', () => {
+			const ownClick = vi.fn();
+			renderHost(
+				<button type="button" onClick={ownClick} {...itemTooltipAnchor(ELIXIR, { randomSuffix: 7 })}>
+					Elixir
+				</button>,
+			);
+			expect(fireEvent.click(screen.getByText('Elixir'), { ctrlKey: true })).toBe(false);
+			expect(open).toHaveBeenCalledWith(ActionId.makeItemUrl(ELIXIR, 7, 0), '_blank', 'noopener,noreferrer');
+			expect(ownClick).not.toHaveBeenCalled();
+		});
+
+		it('leaves a click with the key of another system to the anchor', () => {
+			const ownClick = vi.fn();
+			renderHost(
+				<button type="button" onClick={ownClick} {...spellTooltipAnchor(FIREBALL)}>
+					Fireball
+				</button>,
+			);
+			fireEvent.click(screen.getByText('Fireball'), { metaKey: true });
+			expect(open).not.toHaveBeenCalled();
+			expect(ownClick).toHaveBeenCalled();
+		});
+
+		it('leaves a link to the page to the browser, without its own click', () => {
+			const ownClick = vi.fn();
+			const href = ActionId.makeSpellUrl(FIREBALL);
+			renderHost(
+				<a href={href} onClick={ownClick}>
+					Fireball
+				</a>,
+			);
+			expect(fireEvent.click(screen.getByText('Fireball'), { ctrlKey: true })).toBe(true);
+			// happy-dom follows the link through `window.open`, into the same tab. The host opens nothing.
+			expect(open.mock.calls.filter(([, target]) => target !== '_self')).toEqual([]);
+			expect(ownClick).not.toHaveBeenCalled();
+		});
+
+		it('leaves a plain click to the anchor', () => {
+			const ownClick = vi.fn();
+			renderHost(
+				<button type="button" onClick={ownClick} {...spellTooltipAnchor(FIREBALL)}>
+					Fireball
+				</button>,
+			);
+			fireEvent.click(screen.getByText('Fireball'));
+			expect(open).not.toHaveBeenCalled();
+			expect(ownClick).toHaveBeenCalled();
+		});
 	});
 });

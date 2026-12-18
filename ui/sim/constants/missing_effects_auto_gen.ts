@@ -950,18 +950,6 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		]
 	],
 	[
-		18469, // Royal Seal of Eldre'Thalas
-		[
-			"Increases Spirit by 16 in Cavernous or Underground areas.", // 1318480 - https://www.wowhead.com/forever/spell=1318480
-		]
-	],
-	[
-		18470, // Royal Seal of Eldre'Thalas
-		[
-			"Increases Spirit by 16 in Forest and Grassland areas.", // 1318478 - https://www.wowhead.com/forever/spell=1318478
-		]
-	],
-	[
 		18537, // Counterattack Lodestone
 		[
 			"Energize the lodestone for 10s, heightening its magnetic pull and drawing in the weapon of the next melee attacker that strikes you, Disarming them for 8s.", // 1302356 - https://www.wowhead.com/forever/spell=1302356
@@ -1521,12 +1509,6 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		]
 	],
 	[
-		22345, // Totem of Tides
-		[
-			"Reduces the Mana cost of Riptide by 5%.", // 27797 - https://www.wowhead.com/forever/spell=27797
-		]
-	],
-	[
 		22396, // Totem of Life
 		[
 			"Increases healing done by Lesser Healing Wave by up to 80.", // 27855 - https://www.wowhead.com/forever/spell=27855
@@ -1644,12 +1626,6 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		228162, // Deceit
 		[
 			"Deceive enemies with a look-alike, causing nearby creatures to attack it for 15s.", // 1305416 - https://www.wowhead.com/forever/spell=1305416
-		]
-	],
-	[
-		249443, // Totem of Ancestral Protection
-		[
-			"Reduces the cooldown of Grounding Totem by 1 sec.", // 1249011 - https://www.wowhead.com/forever/spell=1249011
 		]
 	],
 	[
@@ -2166,6 +2142,12 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		]
 	],
 	[
+		276786, // Quel'Shalla, the Perfect Darkness
+		[
+			"Increases Attack Power by 60 for 10s. This effect is doubled against Demons.", // 1309318 - https://www.wowhead.com/forever/spell=1309318
+		]
+	],
+	[
 		277559, // Shen'dralar Relic
 		[
 			"Dispel 1 beneficial magic effect from the target enemy and 1 additional magic effect every 4.0 sec for 8s.", // 1302359 - https://www.wowhead.com/forever/spell=1302359
@@ -2239,9 +2221,9 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		]
 	],
 	[
-		278551, // Matron's Call
+		278665, // Riftbite
 		[
-			"Healing spells have a chance to call forth an Onyxia Whelpling to protect you in battle for 15s.", // 1305732 - https://www.wowhead.com/forever/spell=1305732
+			"Deal 70 Arcane damage to the target. Deals 3 times as much damage if the target is casting.", // 1309191 - https://www.wowhead.com/forever/spell=1309191
 		]
 	],
 	[
@@ -2263,15 +2245,27 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		]
 	],
 	[
-		279891, // Guidance of Ursoc
+		278957, // Buriza-Do Kyanon
 		[
-			"Movement speed increased by 2% in Forest and Grassland areas.", // 1308520 - https://www.wowhead.com/forever/spell=1308520
+			"Deal 54 Frost damage and slow movement speed by 40% for 5s. Strikes up to 2 additional nearby enemies, may strike the original target multiple times.", // 1309005 - https://www.wowhead.com/forever/spell=1309005
 		]
 	],
 	[
-		279895, // Ironforge Greathammer
+		278975, // Inverted Stopwatch
 		[
-			"Blasts a target for 42 Fire damage.", // 1322295 - https://www.wowhead.com/forever/spell=1322295
+			"Increases movement speed while walking backwards by 200% for 12s.", // 1309283 - https://www.wowhead.com/forever/spell=1309283
+		]
+	],
+	[
+		278990, // Left Tusk of Umbrinoth
+		[
+			"Harmful spell casts against Demons have a chance to deal 392 Shadowflame damage.", // 1309321 - https://www.wowhead.com/forever/spell=1309321
+		]
+	],
+	[
+		279891, // Guidance of Ursoc
+		[
+			"Movement speed increased by 2% in Forest and Grassland areas.", // 1308520 - https://www.wowhead.com/forever/spell=1308520
 		]
 	],
 	[
@@ -2284,6 +2278,12 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		280209, // Gloves of Stolen Divinity
 		[
 			"Increases the chance your Pick Pocket and Distract abilities are successful by 3%.", // 1307943 - https://www.wowhead.com/forever/spell=1307943
+		]
+	],
+	[
+		280573, // Right Tusk of Umbrinoth
+		[
+			"Melee and ranged attacks against Demons have a chance to deal 392 Shadowflame damage.", // 1309323 - https://www.wowhead.com/forever/spell=1309323
 		]
 	],
 	[
@@ -2640,17 +2640,6 @@ export const MISSING_SET_BONUSES = new Map<number, Map<number, string[]>>([
 		]),
 	],
 	[
-		344, // Lieutenant Commander's Raiment
-		new Map([
-			[
-				4,
-				[
-					"Increases the duration of your Psychic Scream spell by 1.0 sec.", // 23044 - https://www.wowhead.com/forever/spell=23044
-				],
-			],
-		]),
-	],
-	[
 		381, // Lieutenant Commander's Sanctuary
 		new Map([
 			[
@@ -2668,28 +2657,6 @@ export const MISSING_SET_BONUSES = new Map<number, Map<number, string[]>>([
 				4,
 				[
 					"Increases your movement speed by 15% while in Bear, Cat, or Travel Form. Only active outdoors.", // 23218 - https://www.wowhead.com/forever/spell=23218
-				],
-			],
-		]),
-	],
-	[
-		389, // Field Marshal's Raiment
-		new Map([
-			[
-				3,
-				[
-					"Increases the duration of your Psychic Scream spell by 1.0 sec.", // 23044 - https://www.wowhead.com/forever/spell=23044
-				],
-			],
-		]),
-	],
-	[
-		390, // Warlord's Raiment
-		new Map([
-			[
-				3,
-				[
-					"Increases the duration of your Psychic Scream spell by 1.0 sec.", // 23044 - https://www.wowhead.com/forever/spell=23044
 				],
 			],
 		]),
@@ -2723,28 +2690,6 @@ export const MISSING_SET_BONUSES = new Map<number, Map<number, string[]>>([
 				3,
 				[
 					"Minor increase to running and swimming speed. Does not stack with similar effects.", // 24090 - https://www.wowhead.com/forever/spell=24090
-				],
-			],
-		]),
-	],
-	[
-		480, // Confessor's Raiment
-		new Map([
-			[
-				5,
-				[
-					"Reduces the casting time of your Mind Control spell by 0.5 sec.", // 24483 - https://www.wowhead.com/forever/spell=24483
-				],
-			],
-		]),
-	],
-	[
-		482, // Illusionist's Attire
-		new Map([
-			[
-				3,
-				[
-					"Decreases the mana cost of Arcane Intellect and Arcane Brilliance by 5%.", // 24489 - https://www.wowhead.com/forever/spell=24489
 				],
 			],
 		]),
@@ -2881,12 +2826,6 @@ export const MISSING_SET_BONUSES = new Map<number, Map<number, string[]>>([
 					"Your Flash of Light and Holy Light spells have a chance to imbue your target with Holy Power.", // 28789 - https://www.wowhead.com/forever/spell=28789
 				],
 			],
-			[
-				8,
-				[
-					"Your Cleanse spell also heals the target for 200.", // 28787 - https://www.wowhead.com/forever/spell=28787
-				],
-			],
 		]),
 	],
 	[
@@ -2913,17 +2852,6 @@ export const MISSING_SET_BONUSES = new Map<number, Map<number, string[]>>([
 				4,
 				[
 					"Increases your movement speed by 15% while in Bear, Cat, or Travel Form. Only active outdoors.", // 23218 - https://www.wowhead.com/forever/spell=23218
-				],
-			],
-		]),
-	],
-	[
-		549, // Champion's Raiment
-		new Map([
-			[
-				4,
-				[
-					"Increases the duration of your Psychic Scream spell by 1.0 sec.", // 23044 - https://www.wowhead.com/forever/spell=23044
 				],
 			],
 		]),
@@ -3040,50 +2968,6 @@ export const MISSING_SET_BONUSES = new Map<number, Map<number, string[]>>([
 		]),
 	],
 	[
-		2072, // Champion's Investiture
-		new Map([
-			[
-				4,
-				[
-					"Increases the duration of your Psychic Scream spell by 1.0 sec.", // 23044 - https://www.wowhead.com/forever/spell=23044
-				],
-			],
-		]),
-	],
-	[
-		2073, // Warlord's Investiture
-		new Map([
-			[
-				3,
-				[
-					"Increases the duration of your Psychic Scream spell by 1.0 sec.", // 23044 - https://www.wowhead.com/forever/spell=23044
-				],
-			],
-		]),
-	],
-	[
-		2074, // Field Marshal's Investiture
-		new Map([
-			[
-				3,
-				[
-					"Increases the duration of your Psychic Scream spell by 1.0 sec.", // 23044 - https://www.wowhead.com/forever/spell=23044
-				],
-			],
-		]),
-	],
-	[
-		2075, // Lieutenant Commander's Investiture
-		new Map([
-			[
-				4,
-				[
-					"Increases the duration of your Psychic Scream spell by 1.0 sec.", // 23044 - https://www.wowhead.com/forever/spell=23044
-				],
-			],
-		]),
-	],
-	[
 		2076, // Warlord's Refuge
 		new Map([
 			[
@@ -3145,116 +3029,6 @@ export const MISSING_SET_BONUSES = new Map<number, Map<number, string[]>>([
 				4,
 				[
 					"Increases your movement speed by 15% while in Bear, Cat, or Travel Form. Only active outdoors.", // 23218 - https://www.wowhead.com/forever/spell=23218
-				],
-			],
-		]),
-	],
-	[
-		2100, // Demonheart Raiment
-		new Map([
-			[
-				3,
-				[
-					"Reduces the cast time of your Banish spell by 1.5 sec.", // 1301068 - https://www.wowhead.com/forever/spell=1301068
-				],
-			],
-		]),
-	],
-	[
-		2104, // Vestments of Conviction
-		new Map([
-			[
-				3,
-				[
-					"Reduces the cooldown of your Fear Ward spell by 60 sec.", // 1301041 - https://www.wowhead.com/forever/spell=1301041
-				],
-			],
-		]),
-	],
-	[
-		2105, // Raiments of Conviction
-		new Map([
-			[
-				3,
-				[
-					"Increases the duration of your Shackle Undead spell by 10 sec.", // 1301045 - https://www.wowhead.com/forever/spell=1301045
-				],
-			],
-		]),
-	],
-	[
-		2106, // Justice Battlegear
-		new Map([
-			[
-				3,
-				[
-					"Reduces the cooldown of your Hammer of Justice spell by 5 sec.", // 1301036 - https://www.wowhead.com/forever/spell=1301036
-				],
-			],
-		]),
-	],
-	[
-		2107, // Justice Armor
-		new Map([
-			[
-				3,
-				[
-					"Reduces the cooldown of your Blessing of Protection spell by 30 sec.", // 1301014 - https://www.wowhead.com/forever/spell=1301014
-				],
-			],
-		]),
-	],
-	[
-		2108, // Justice Battleplate
-		new Map([
-			[
-				3,
-				[
-					"Reduces the cast time on your Turn Undead spell by 1.5 sec.", // 1301015 - https://www.wowhead.com/forever/spell=1301015
-				],
-			],
-		]),
-	],
-	[
-		2109, // The Spiritcaller
-		new Map([
-			[
-				3,
-				[
-					"Increases the radius of effect of your beneficial Fire and Water totems by 10 yds.", // 1301059 - https://www.wowhead.com/forever/spell=1301059
-				],
-			],
-		]),
-	],
-	[
-		2110, // The Spiritcaller's Rage
-		new Map([
-			[
-				3,
-				[
-					"Increases the radius of effect of your beneficial Air and Earth totems by 10 yds.", // 1301051 - https://www.wowhead.com/forever/spell=1301051
-				],
-			],
-		]),
-	],
-	[
-		2114, // Grovekeeper Eclipse
-		new Map([
-			[
-				3,
-				[
-					"Reduces the cooldown of your Nature's Grasp spell by 15 sec.", // 1300975 - https://www.wowhead.com/forever/spell=1300975
-				],
-			],
-		]),
-	],
-	[
-		2115, // Grovekeeper Ferocity
-		new Map([
-			[
-				3,
-				[
-					"Your Hibernate spell is now castable in Cat Form and its cast time is reduced by 1.5 sec while you are in Cat Form, but Hibernate gains a cooldown of 15 sec.", // 1300999 - https://www.wowhead.com/forever/spell=1300999
 				],
 			],
 		]),
