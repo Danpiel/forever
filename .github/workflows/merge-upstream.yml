@@ -9,8 +9,11 @@ on:
     - cron: "23 3 * * *"
   workflow_dispatch:
     inputs:
+      branch:
+        description: "The branch to merge into: another one than healing is for a try of this workflow"
+        default: healing
       push:
-        description: "Push the merge to healing (off: only try it)"
+        description: "Push the merge (off: only try it)"
         type: boolean
         default: true
 
@@ -18,10 +21,11 @@ permissions:
   contents: write
 
 concurrency:
-  group: merge-upstream
+  group: merge-upstream-${{ inputs.branch }}
   cancel-in-progress: false
 
 env:
+  BRANCH: ${{ inputs.branch || 'healing' }}
   # What a merge cannot answer for:
   # - TestProtoVersioning compares the protos with upstream's master, which this merges.
   # - TestTargetDummyDamage/Disc fails since the class tuning of 16 December: healing the most injured dummy comes
@@ -36,10 +40,10 @@ jobs:
       run:
         shell: bash
     steps:
-      - name: Checkout healing
+      - name: Checkout the branch
         uses: actions/checkout@v4
         with:
-          ref: healing
+          ref: ${{ env.BRANCH }}
           fetch-depth: 0
           filter: blob:none
 
@@ -52,7 +56,7 @@ jobs:
           new=$(git rev-list --count HEAD..upstream/master)
           echo "new=$new" >> "$GITHUB_OUTPUT"
           if [[ "$new" == 0 ]]; then
-            echo "healing has all of upstream." >> "$GITHUB_STEP_SUMMARY"
+            echo "$BRANCH has all of upstream." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           git merge --no-ff --no-commit upstream/master || true
@@ -136,7 +140,7 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           if [[ "$PUSH" == true ]]; then
-            git push origin HEAD:refs/heads/healing
+            git push origin "HEAD:refs/heads/$BRANCH"
           else
             echo "Not pushed: a try." >> "$GITHUB_STEP_SUMMARY"
           fi
