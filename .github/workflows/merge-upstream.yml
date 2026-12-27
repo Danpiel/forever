@@ -52,7 +52,11 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch --quiet --filter=blob:none https://github.com/wowsims/forever.git master:refs/remotes/upstream/master
+          # A promisor remote: the fork's own does not serve the files only upstream has, and the merge would stop on them.
+          git remote add upstream https://github.com/wowsims/forever.git
+          git config remote.upstream.promisor true
+          git config remote.upstream.partialclonefilter blob:none
+          git fetch --quiet upstream master
           new=$(git rev-list --count HEAD..upstream/master)
           echo "new=$new" >> "$GITHUB_OUTPUT"
           if [[ "$new" == 0 ]]; then
