@@ -1699,8 +1699,8 @@ dps_results: {
 dps_results: {
  key: "TestFrost-Settings-Gnome-preraid-Default-frost-FullBuffs-30.0yards-LongMultiTarget"
  value: {
-  dps: 6580.45324
-  tps: 5980.46785
+  dps: 6889.9051
+  tps: 6261.71388
  }
 }
 dps_results: {
@@ -1720,8 +1720,8 @@ dps_results: {
 dps_results: {
  key: "TestFrost-Settings-Gnome-preraid-Default-frost-NoBuffs-30.0yards-LongMultiTarget"
  value: {
-  dps: 2385.57744
-  tps: 2154.2972
+  dps: 2465.02971
+  tps: 2226.07924
  }
 }
 dps_results: {
@@ -1741,8 +1741,8 @@ dps_results: {
 dps_results: {
  key: "TestFrost-Settings-Gnome-preraid-Default-frost_book_ranks-FullBuffs-30.0yards-LongMultiTarget"
  value: {
-  dps: 6581.12117
-  tps: 5981.09853
+  dps: 6890.58706
+  tps: 6262.35944
  }
 }
 dps_results: {
@@ -1762,8 +1762,8 @@ dps_results: {
 dps_results: {
  key: "TestFrost-Settings-Gnome-preraid-Default-frost_book_ranks-NoBuffs-30.0yards-LongMultiTarget"
  value: {
-  dps: 2345.49435
-  tps: 2118.01186
+  dps: 2411.68236
+  tps: 2177.78357
  }
 }
 dps_results: {
@@ -1783,8 +1783,8 @@ dps_results: {
 dps_results: {
  key: "TestFrost-Settings-HighOrderSkyborne-preraid-Default-frost-FullBuffs-30.0yards-LongMultiTarget"
  value: {
-  dps: 6527.7859
-  tps: 5934.04131
+  dps: 6831.32645
+  tps: 6210.96083
  }
 }
 dps_results: {
@@ -1804,8 +1804,8 @@ dps_results: {
 dps_results: {
  key: "TestFrost-Settings-HighOrderSkyborne-preraid-Default-frost-NoBuffs-30.0yards-LongMultiTarget"
  value: {
-  dps: 2335.46646
-  tps: 2108.94662
+  dps: 2450.48392
+  tps: 2212.58789
  }
 }
 dps_results: {
@@ -1825,8 +1825,8 @@ dps_results: {
 dps_results: {
  key: "TestFrost-Settings-HighOrderSkyborne-preraid-Default-frost_book_ranks-FullBuffs-30.0yards-LongMultiTarget"
  value: {
-  dps: 6528.53521
-  tps: 5934.75466
+  dps: 6831.97734
+  tps: 6211.69428
  }
 }
 dps_results: {
@@ -1846,8 +1846,8 @@ dps_results: {
 dps_results: {
  key: "TestFrost-Settings-HighOrderSkyborne-preraid-Default-frost_book_ranks-NoBuffs-30.0yards-LongMultiTarget"
  value: {
-  dps: 2335.38775
-  tps: 2108.90787
+  dps: 2437.90264
+  tps: 2201.28807
  }
 }
 dps_results: {
