@@ -61,7 +61,8 @@ export class Database {
 		for (let attempt = 1; ; attempt++) {
 			try {
 				if (READ_JSON) {
-					const resp = await fetch(dbUrlJson);
+					// The browser's cache can hold an older build's file, which this page may not read.
+					const resp = await fetch(dbUrlJson, { cache: attempt > 1 ? 'reload' : 'default' });
 					return UIDatabase.fromJson(await resp.json());
 				}
 				const buf = await fetch(dbUrlBin).then(r => r.arrayBuffer());
@@ -396,13 +397,13 @@ export class Database {
 		return db.spellIcons[spellId];
 	}
 
-	// Dedupes concurrent lookups for the same id. A request that comes back without an icon is
-	// dropped from the cache so a transient failure isn't remembered as "this id has no icon".
+	// Dedupes concurrent lookups for the same id. A failed request answers no id and
+	// is dropped from the cache, so it isn't remembered as "this id has no icon".
 	private static sharedIconRequest(cacheKey: string, makeRequest: () => Promise<IconData>): Promise<IconData> {
 		let request = iconRequestCache.get(cacheKey);
 		if (!request) {
 			request = makeRequest().then(data => {
-				if (!data.icon) iconRequestCache.delete(cacheKey);
+				if (!data.id) iconRequestCache.delete(cacheKey);
 				return data;
 			});
 			iconRequestCache.set(cacheKey, request);
@@ -424,6 +425,8 @@ export class Database {
 		const url = `https://nether.wowhead.com/${WOWHEAD_DOMAIN}/tooltip/${tooltipPostfix}/${id}?${params}`;
 		try {
 			const response = await fetch(url);
+			// Wowhead has no such spell or item.
+			if (response.status === 404) return IconData.create({ id });
 			const json = await response.json();
 			let reportedRank = 0;
 			if (tooltipPostfix === 'spell') {

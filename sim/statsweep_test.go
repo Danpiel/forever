@@ -53,7 +53,7 @@ var (
 // Strength in fixed mode with a short last block and at a target, and hit rating far above the cap in both.
 func furySweeps() map[string]*proto.StatSweepRequest {
 	strength, hit := stats.UnitStatFromStat(stats.Strength), stats.UnitStatFromStat(stats.HitRating)
-	target := &proto.StatSweepTarget{Ci: 1.2}
+	target := &proto.StatSweepTarget{Ci: 3.6}
 	return map[string]*proto.StatSweepRequest{
 		"Strength, fixed":      furySweepRequest(strength, 0, strengthOffsets, 1050, nil),
 		"Strength, Target ±":   furySweepRequest(strength, 0, strengthOffsets, 1050, target),
@@ -164,7 +164,7 @@ func TestStatSweepLanesThroughRoundDecideArePlainSims(t *testing.T) {
 				continue
 			}
 			player := plains[lane].RaidMetrics.Parties[0].Players[0]
-			for i, want := range []*proto.DistributionMetrics{player.Dps, player.Hps, player.Threat, player.Dtps, player.Tmi} {
+			for i, want := range []*proto.DistributionMetrics{player.Dps, player.EffectiveHps, player.Threat, player.Dtps, player.Tmi} {
 				sample := []*proto.StatSweepSample{got.Dps, got.Hps, got.Tps, got.Dtps, got.Tmi}[i]
 				if !withinCombiningNoise(sample.Avg, want.Avg) || !withinCombiningNoise(sample.Stdev, want.Stdev) || sample.N != want.AggregatorData.N {
 					t.Errorf("%s: lane %d's metric %d is %v ± %v over %d, a plain sim's %v ± %v over %d", name, lane, i, sample.Avg, sample.Stdev, sample.N, want.Avg, want.Stdev, want.AggregatorData.N)

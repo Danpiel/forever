@@ -318,6 +318,20 @@ func TestDamageLogNamesTheSpellsOwnVersusBonusAndTheFamily(t *testing.T) {
 	}
 }
 
+func TestDamageLogNamesTheMountASpellsOwnBonusMatched(t *testing.T) {
+	vt := newVersusLogTest()
+	strike := versusTestHit(vt.unit, 101, SpellSchoolPhysical, flatDamage)
+	strike.VersusBonus = &VersusBonus{Multiplier: 2, Mounted: true}
+
+	if line := vt.damageLine(t, strike, OutcomeHit); versusTag(line) != "" {
+		t.Errorf("on foot: line %q, want no tag", line)
+	}
+	vt.target.Mounted = true
+	if line, want := vt.damageLine(t, strike, OutcomeHit), "Humanoid, mounted: {SpellID: 101} x2 base]"; versusTag(line) != want {
+		t.Errorf("line %q, want the tag %q", line, want)
+	}
+}
+
 // The tag body of a damage line, the text after " [Versus ", or "" when the line carries none.
 func versusTag(line string) string {
 	_, tag, _ := strings.Cut(line, " [Versus ")
@@ -716,7 +730,7 @@ func TestAreaHitsTakeTheAoECapBeforeTheOutcomeRoll(t *testing.T) {
 func TestDamageLogNamesAnItemsStatsByTheItem(t *testing.T) {
 	vt := newVersusLogTest()
 	item := &Item{ID: 12345, ScalingOptions: map[int32]*proto.ScalingItemProperties{0: {MobTypeStats: []*proto.MobTypeStats{
-		{MobTypes: []proto.MobType{vt.target.MobType}, Stats: map[int32]float64{int32(stats.AttackPower): 81}},
+		{MobTypes: []proto.MobType{vt.target.MobType}, UnitStats: stats.Stats{stats.AttackPower: 81}.ToUnitStatsProto()},
 	}}}}
 	vt.unit.addItemMobTypeStats(item, 1)
 

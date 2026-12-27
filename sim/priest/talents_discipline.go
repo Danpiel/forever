@@ -170,7 +170,7 @@ func (priest *Priest) applyInnerFocus() {
 	spelldata.ParseEffects(&priest.Character, priest.InnerFocusAura, innerFocusRank)
 	spelldata.AttachChargeSpender(&priest.Character, priest.InnerFocusAura, innerFocusRank, "Inner Focus - Spend")
 
-	config := spelldata.SpellConfig(&priest.Unit, innerFocusRank, spelldata.Flags(core.SpellFlagAPL|core.SpellFlagNoOnCastComplete))
+	config := spelldata.SpellConfig(&priest.Unit, innerFocusRank, spelldata.Flags(core.SpellFlagAPL))
 	config.Cast.DefaultCast.NonEmpty = true
 	config.RelatedSelfBuff = priest.InnerFocusAura
 	config.ApplyEffects = func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
@@ -301,7 +301,7 @@ func (priest *Priest) applyDivineAegis() {
 			}
 			shield.ShieldStrength = min(shield.ShieldStrength+pendingStrength, maxShield)
 			shield.SetStacks(sim, max(1, int32(shield.ShieldStrength)))
-			// A crit counts its shield whole, as Power Word: Shield does, as if damage used up the one before.
+			// A crit counts the shield it would put up alone, not what it adds to the one up (RecordShielding).
 			counted := min(pendingStrength, maxShield)
 			spell.RecordShielding(target, counted)
 			lastBy[target.UnitIndex] = spell

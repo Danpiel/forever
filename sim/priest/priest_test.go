@@ -122,9 +122,6 @@ func TestShadowPriest(t *testing.T) {
 		RangedWeaponTypes: []proto.RangedWeaponType{
 			proto.RangedWeaponType_RangedWeaponTypeWand,
 		},
-		// Blacklist melee enchants that appear on cloth-relevant slots but
-		// are never used by casters.
-		EnchantBlacklist: []int32{2673, 3225, 3273},
 	}
 	core.RunTestSuite(t, t.Name(), core.FullCharacterTestSuiteGenerator([]core.CharacterSuiteConfig{config}))
 }
@@ -257,14 +254,13 @@ func TestDivineAegisMetricsOnlyRecordDirectCriticalHeals(t *testing.T) {
 		for sim.CurrentTime <= until && !sim.Step() {
 		}
 	}
-	// Each shield counts whole, as if damage used up the one before: a capped crit counts the cap again over a
-	// full shield.
+	// A capped crit counts the whole cap, also over a full shield.
+	maxShield := spellData.DivineAegis.EffectAt(2).ValueAt(priest.Talents.DivineAegis) * float64(priest.Level)
 	before := divineAegis.SpellMetrics[target.UnitIndex].TotalShielding
 	fillShield()
-	capped := divineAegis.SpellMetrics[target.UnitIndex].TotalShielding - before
 	fillShield()
-	if got := divineAegis.SpellMetrics[target.UnitIndex].TotalShielding - before; got != 2*capped {
-		t.Errorf("two capped critical heals counted %v shielding, want the cap of %v twice", got, capped)
+	if got := divineAegis.SpellMetrics[target.UnitIndex].TotalShielding - before; got != 2*maxShield {
+		t.Errorf("two capped critical heals counted %v shielding, want the cap of %v twice", got, maxShield)
 	}
 
 	periodicSim, periodicPriest := newDiscSim(t)
@@ -290,8 +286,7 @@ func TestDivineAegisMetricsOnlyRecordDirectCriticalHeals(t *testing.T) {
 	}
 }
 
-// A heal counts its whole amount, overhealing included, so every shield counts its whole strength, also one that
-// replaces a shield no damage has touched.
+// Each Power Word: Shield counts its whole strength, also over a shield no damage has touched.
 func TestPowerWordShieldCountsItsWholeStrength(t *testing.T) {
 	sim, priest := newDiscSim(t)
 	target := &priest.Unit
