@@ -1,12 +1,12 @@
 package healer
 
 import (
+	"fmt"
 	"testing"
 
 	"github.com/wowsims/forever/sim/common"
 	"github.com/wowsims/forever/sim/core"
 	"github.com/wowsims/forever/sim/core/proto"
-	"github.com/wowsims/forever/sim/core/simsignals"
 	"github.com/wowsims/forever/sim/core/spelldata"
 	"github.com/wowsims/forever/sim/hunter"
 	"github.com/wowsims/forever/sim/priest"
@@ -56,6 +56,39 @@ func TestHealerPriest(t *testing.T) {
 		})
 	}
 	core.RunTestSuite(t, t.Name(), generators)
+}
+
+// A lower rank of Renew with no target checks the priest it goes to. With a higher rank up there it cannot be cast, and
+// the rotation goes on without it.
+func TestLowRankRenewWithoutTargetWaitsForTheHigherRank(t *testing.T) {
+	const highestRenew, lowestRenew = 25315, 139
+	player := core.WithSpec(&proto.Player{
+		Class: proto.Class_ClassPriest, Race: proto.Race_RaceHuman, Equipment: &proto.EquipmentSpec{},
+		Rotation: core.APLRotationFromJsonString(fmt.Sprintf(`{"type": "TypeAPL", "priorityList": [
+			{"action": {"condition": {"cmp": {"op": "OpLt", "lhs": {"currentTime": {}}, "rhs": {"const": {"val": "1s"}}}}, "castSpell": {"spellId": {"spellId": %d}}}},
+			{"action": {"castSpell": {"spellId": {"spellId": %d}}}}
+		]}`, highestRenew, lowestRenew)),
+	}, PlayerOptions)
+	result := core.RunRaidSim(&proto.RaidSimRequest{
+		Raid:       core.SinglePlayerRaidProto(player, nil, nil, nil),
+		Encounter:  core.MakeSingleTargetEncounter(0),
+		SimOptions: &proto.SimOptions{Iterations: 1, RandomSeed: 1},
+	})
+	if result.Error != nil {
+		t.Fatal(result.Error.Message)
+	}
+	priest := result.RaidMetrics.Parties[0].Players[0]
+	casts := map[int32]int32{}
+	for _, action := range priest.Actions {
+		for _, target := range action.Targets {
+			if target.UnitIndex == priest.UnitIndex {
+				casts[action.Id.GetSpellId()] += target.Casts
+			}
+		}
+	}
+	if casts[highestRenew] != 1 || casts[lowestRenew] == 0 {
+		t.Errorf("the priest cast %v on themselves, want the highest rank once and the lowest after it ran out", casts)
+	}
 }
 
 // A preset build's rotation, options, consumables and buffs on its encounter, in the pre-raid gear,
@@ -145,12 +178,7 @@ func TestHolyBindingHealsThePriestForFlashHealOnOthers(t *testing.T) {
 
 	raid := core.SinglePlayerRaidProto(healerPlayer("Priest", preraidGear), &proto.PartyBuffs{}, &proto.RaidBuffs{}, &proto.Debuffs{})
 	raid.Parties[0].Players = append(raid.Parties[0].Players, healerPlayer("Ally", preraidGear))
-	sim := core.NewSim(&proto.RaidSimRequest{
-		Raid:       raid,
-		Encounter:  core.MakeSingleTargetEncounter(0),
-		SimOptions: &proto.SimOptions{RandomSeed: 1},
-	}, simsignals.CreateSignals())
-	sim.Reset()
+	sim := core.NewTestSim(raid, core.MakeSingleTargetEncounter(0))
 	healer := sim.Raid.Parties[0].Players[0].(*HealerPriest)
 	ally := sim.Raid.Parties[0].Players[1].(*HealerPriest)
 	if !healer.Talents.HolyBinding {
@@ -170,12 +198,8 @@ func TestHolyBindingHealsThePriestForFlashHealOnOthers(t *testing.T) {
 	// The trigger heals one batch window after the Flash Heal lands.
 	heal := func(spell *core.Spell, target *core.Unit) {
 		spell.SkipCastAndApplyEffects(sim, target)
-		until := sim.CurrentTime + core.SpellBatchWindow
-		sim.AddPendingAction(&core.PendingAction{NextActionAt: until + 1, OnAction: func(*core.Simulation) {}})
-		for sim.CurrentTime <= until {
-			if sim.Step() {
-				t.Fatal("the sim ended inside the batch window")
-			}
+		if !core.StepTo(sim, sim.CurrentTime+core.SpellBatchWindow+1) {
+			t.Fatal("the sim ended inside the batch window")
 		}
 		if spell.SpellMetrics[target.UnitIndex].TotalHealing == 0 {
 			t.Fatalf("%v on %s healed nothing", spell.ActionID, target.Label)
@@ -217,12 +241,7 @@ func TestPrayerOfHealingHealsTheWholePartyAndItsPets(t *testing.T) {
 			}}},
 			Rotation: &proto.APLRotation{},
 		})
-	sim := core.NewSim(&proto.RaidSimRequest{
-		Raid:       raid,
-		Encounter:  core.MakeSingleTargetEncounter(0),
-		SimOptions: &proto.SimOptions{RandomSeed: 1},
-	}, simsignals.CreateSignals())
-	sim.Reset()
+	sim := core.NewTestSim(raid, core.MakeSingleTargetEncounter(0))
 	healer := sim.Raid.Parties[0].Players[0].(*HealerPriest)
 	party := sim.Raid.Parties[0]
 	if len(party.Pets) == 0 {
@@ -244,12 +263,7 @@ func TestPrayerOfHealingHealsTheWholePartyAndItsPets(t *testing.T) {
 func TestLowHealRanksKeepLessOfTheirHealingCoefficient(t *testing.T) {
 	player := healerPlayer("Priest", &proto.EquipmentSpec{})
 	player.TalentsString = "000000000000001000-000001" // Penance and Holy Nova, whose heals register with their talents.
-	sim := core.NewSim(&proto.RaidSimRequest{
-		Raid:       core.SinglePlayerRaidProto(player, &proto.PartyBuffs{}, &proto.RaidBuffs{}, &proto.Debuffs{}),
-		Encounter:  core.MakeSingleTargetEncounter(0),
-		SimOptions: &proto.SimOptions{RandomSeed: 1},
-	}, simsignals.CreateSignals())
-	sim.Reset()
+	sim := core.NewTestSim(core.SinglePlayerRaidProto(player, &proto.PartyBuffs{}, &proto.RaidBuffs{}, &proto.Debuffs{}), core.MakeSingleTargetEncounter(0))
 	healer := sim.Raid.Parties[0].Players[0].(*HealerPriest)
 
 	var cut, whole int
@@ -284,12 +298,7 @@ func TestLowHealRanksKeepLessOfTheirHealingCoefficient(t *testing.T) {
 func TestPowerWordShieldMakesThreatOnCastAndNoneOnAbsorb(t *testing.T) {
 	raid := core.SinglePlayerRaidProto(healerPlayer("Priest", &proto.EquipmentSpec{}), &proto.PartyBuffs{}, &proto.RaidBuffs{}, &proto.Debuffs{})
 	raid.Parties[0].Players = append(raid.Parties[0].Players, healerPlayer("Ally", &proto.EquipmentSpec{}))
-	sim := core.NewSim(&proto.RaidSimRequest{
-		Raid:       raid,
-		Encounter:  core.MakeSingleTargetEncounter(0),
-		SimOptions: &proto.SimOptions{RandomSeed: 1},
-	}, simsignals.CreateSignals())
-	sim.Reset()
+	sim := core.NewTestSim(raid, core.MakeSingleTargetEncounter(0))
 	healer := sim.Raid.Parties[0].Players[0].(*HealerPriest)
 	ally := &sim.Raid.Parties[0].Players[1].(*HealerPriest).Unit
 

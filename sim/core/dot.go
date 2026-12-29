@@ -139,7 +139,7 @@ func (dot *Dot) higherRankActive() bool {
 
 // The dot the cast applies is the target's, or the caster's for a self periodic.
 func (spell *Spell) higherRankBlocksCast(target *Unit) bool {
-	dot := spell.Dot(target)
+	dot := spell.Dot(spell.rotationTarget(target))
 	if dot == nil {
 		dot = spell.aoeDot
 	}
@@ -522,6 +522,18 @@ type DotArray []*Dot
 
 func (dots DotArray) Get(target *Unit) *Dot {
 	return dots[target.UnitIndex]
+}
+
+// Calls do for each target's dot in unit order, then for the area's.
+func (spell *Spell) eachDot(do func(dot *Dot)) {
+	for _, dot := range spell.dots {
+		if dot != nil {
+			do(dot)
+		}
+	}
+	if spell.aoeDot != nil {
+		do(spell.aoeDot)
+	}
 }
 
 func (spell *Spell) createDots(config DotConfig, isHot bool) {

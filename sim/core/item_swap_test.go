@@ -51,29 +51,21 @@ func TestOnUseBuffDropsWhenItsItemIsSwappedOff(t *testing.T) {
 	})
 
 	withMainHand := func(id int32) []*proto.ItemSpec {
-		items := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotMainHand+1)
-		for i := range items {
-			items[i] = &proto.ItemSpec{}
-		}
+		items := EmptyItemSpecs()
 		items[proto.ItemSlot_ItemSlotMainHand] = &proto.ItemSpec{Id: id}
 		return items
 	}
-	sim := NewSim(&proto.RaidSimRequest{
-		Raid: SinglePlayerRaidProto(&proto.Player{
-			Name:           "Swap Tester",
-			Class:          proto.Class_ClassWarrior,
-			Race:           proto.Race_RaceHuman,
-			Buffs:          &proto.IndividualBuffs{},
-			Spec:           &proto.Player_DpsWarrior{},
-			Equipment:      &proto.EquipmentSpec{Items: withMainHand(onUseMaceID)},
-			EnableItemSwap: true,
-			ItemSwap:       &proto.ItemSwap{Items: withMainHand(plainMaceID)},
-			Rotation:       &proto.APLRotation{Type: proto.APLRotation_TypeAPL},
-		}, &proto.PartyBuffs{}, nil, nil),
-		Encounter:  &proto.Encounter{Targets: []*proto.Target{{Name: "target", Level: 63}}, Duration: 180},
-		SimOptions: &proto.SimOptions{RandomSeed: 1},
-	}, simsignals.CreateSignals())
-	sim.Reset()
+	sim := NewTestSim(SinglePlayerRaidProto(&proto.Player{
+		Name:           "Swap Tester",
+		Class:          proto.Class_ClassWarrior,
+		Race:           proto.Race_RaceHuman,
+		Buffs:          &proto.IndividualBuffs{},
+		Spec:           &proto.Player_DpsWarrior{},
+		Equipment:      &proto.EquipmentSpec{Items: withMainHand(onUseMaceID)},
+		EnableItemSwap: true,
+		ItemSwap:       &proto.ItemSwap{Items: withMainHand(plainMaceID)},
+		Rotation:       &proto.APLRotation{Type: proto.APLRotation_TypeAPL},
+	}, &proto.PartyBuffs{}, nil, nil), &proto.Encounter{Targets: []*proto.Target{{Name: "target", Level: 63}}, Duration: 180})
 	character := sim.Raid.Parties[0].Players[0].GetCharacter()
 
 	use := character.GetSpell(ActionID{ItemID: onUseMaceID})
@@ -116,17 +108,18 @@ func TestPrepullOffHandSwapOpensHalfASwingAfterTheMainHand(t *testing.T) {
 	}{
 		{"held from the start", weaponTestRaid(proto.Race_RaceHuman, dualWield, nil), nil},
 		{"swapped in before the pull", weaponTestRaid(proto.Race_RaceHuman, WeaponTestSlots(WeaponTestSwordID, 0, 0), dualWield), swapToDualWield},
+		{"swapped in for a slower one before the pull", weaponTestRaid(proto.Race_RaceHuman, WeaponTestSlots(WeaponTestSwordID, WeaponTestSwordID, 0), dualWield), swapToDualWield},
 	} {
 		tc.raid.Parties[0].Players[0].Rotation = &proto.APLRotation{Type: proto.APLRotation_TypeAPL, PrepullActions: tc.prepull}
 		sim := NewSim(&proto.RaidSimRequest{SimOptions: &proto.SimOptions{RandomSeed: 1}, Raid: tc.raid, Encounter: weaponTestEncounter()}, simsignals.CreateSignals())
 		aa := &sim.Raid.Parties[0].Players[0].GetCharacter().AutoAttacks
 
 		sim.Reset()
-		if aa.IsDualWielding != (tc.prepull == nil) {
-			t.Fatalf("%s: dual wielding at the reset = %v", tc.name, aa.IsDualWielding)
-		}
 		sim.PrePull()
 		stepSwingSim(t, sim, 0)
+		if got := aa.OH().SwingSpeed; got != 1.8 {
+			t.Fatalf("%s: off-hand swing speed at the pull = %v, want the dagger's", tc.name, got)
+		}
 		halfSwing := DurationFromSeconds(aa.OH().SwingSpeed / 2)
 		if got := aa.OffhandPreviousSwing(); got != -aa.OffhandSwingSpeed() {
 			t.Errorf("%s: off hand's last swing at the pull %v, want %v, a full swing before the fight", tc.name, got, -aa.OffhandSwingSpeed())
@@ -139,6 +132,60 @@ func TestPrepullOffHandSwapOpensHalfASwingAfterTheMainHand(t *testing.T) {
 		}
 		if got := aa.OffhandPreviousSwing(); got != mainHand+halfSwing {
 			t.Errorf("%s: off hand first swung at %v, want %v, half its speed after the main hand at %v", tc.name, got, mainHand+halfSwing, mainHand)
+		}
+	}
+}
+
+// Once a swap before the pull or in the fight leaves no weapon in the off hand, the next attack is the main hand's.
+func TestNextAttackIsTheMainHandsAfterASwapAwayFromDualWield(t *testing.T) {
+	swapToSet := &proto.APLAction{Action: &proto.APLAction_ItemSwap{ItemSwap: &proto.APLActionItemSwap{SwapSet: proto.APLActionItemSwap_Swap1}}}
+
+	beforeThePull := []*proto.APLPrepullAction{{DoAtValue: constValue("-5s"), Action: swapToSet}}
+	const twoHanderID int32 = 990914
+	ensureWeaponTester()
+	addToDatabase(&proto.SimDatabase{Items: []*proto.SimItem{{
+		Id: twoHanderID, Name: "Test Greatsword", Type: proto.ItemType_ItemTypeWeapon, WeaponType: proto.WeaponType_WeaponTypeSword, HandType: proto.HandType_HandTypeTwoHand, WeaponSpeed: 3.5,
+		ScalingOptions: map[int32]*proto.ScalingItemProperties{0: {WeaponDamageMin: 100, WeaponDamageMax: 150}},
+	}}})
+
+	for _, tc := range []struct {
+		name    string
+		swapSet []*proto.ItemSpec
+		prepull []*proto.APLPrepullAction
+	}{
+		{"two-hander before the pull", WeaponTestSlots(twoHanderID, 0, 0), beforeThePull},
+		{"shield before the pull", WeaponTestSlots(WeaponTestSwordID, WeaponTestShieldID, 0), beforeThePull},
+		{"two-hander in the fight", WeaponTestSlots(twoHanderID, 0, 0), nil},
+		{"shield in the fight", WeaponTestSlots(WeaponTestSwordID, WeaponTestShieldID, 0), nil},
+	} {
+		raid := weaponTestRaid(proto.Race_RaceHuman, WeaponTestSlots(WeaponTestSwordID, WeaponTestDaggerID, 0), tc.swapSet)
+		raid.Parties[0].Players[0].Rotation = &proto.APLRotation{Type: proto.APLRotation_TypeAPL, PrepullActions: tc.prepull}
+		sim := NewSim(&proto.RaidSimRequest{SimOptions: &proto.SimOptions{RandomSeed: 1}, Raid: raid, Encounter: weaponTestEncounter()}, simsignals.CreateSignals())
+		character := sim.Raid.Parties[0].Players[0].GetCharacter()
+		aa := &character.AutoAttacks
+
+		// The second iteration starts from what the first one leaves behind.
+		for iteration := 1; iteration <= 2; iteration++ {
+			sim.Reset()
+			sim.PrePull()
+			stepSwingSim(t, sim, 0)
+			if tc.prepull == nil {
+				stepSwingSim(t, sim, 5*time.Second)
+				if aa.OffhandPreviousSwing() <= 0 {
+					t.Fatalf("%s, iteration %d: the off hand never swung before the swap", tc.name, iteration)
+				}
+				character.ItemSwap.SwapItems(sim, proto.APLActionItemSwap_Swap1, false)
+			}
+			if aa.IsDualWielding {
+				t.Fatalf("%s, iteration %d: still dual wielding after the swap", tc.name, iteration)
+			}
+			for end := sim.CurrentTime + 10*time.Second; sim.CurrentTime < end; stepSwingSim(t, sim, sim.CurrentTime+time.Second) {
+				if got, want := aa.NextAttackAt(), aa.MainhandSwingAt(); got != want {
+					t.Errorf("%s, iteration %d: at %v the next attack is due at %v, want the main hand's %v", tc.name, iteration, sim.CurrentTime, got, want)
+					break
+				}
+			}
+			sim.Cleanup()
 		}
 	}
 }

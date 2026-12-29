@@ -367,6 +367,9 @@ func rowFlags(s *Spell) core.SpellFlag {
 	if s.TicksAreCasts() {
 		flags |= core.SpellFlagTicksAreCasts
 	}
+	if s.CooldownOnEvent() {
+		flags |= core.SpellFlagCooldownOnEvent
+	}
 	if s.PushedBack() {
 		flags |= core.SpellFlagPushback
 	}
@@ -477,6 +480,14 @@ func applyCost(config *core.SpellConfig, s *Spell) {
 	spends := cost > 0 || costPct > 0
 	if spends && config.Cast.DefaultCast.GCD == 0 && config.Cast.DefaultCast.CastTime == 0 {
 		config.Cast.DefaultCast.NonEmpty = true
+	}
+}
+
+// A cast that puts the aura on its caster and does nothing else.
+func SelfBuff(aura *core.Aura) SpellOpt {
+	return func(config *core.SpellConfig, _ *Spell) {
+		config.RelatedSelfBuff = aura
+		config.ApplyEffects = aura.ActivateOnCast
 	}
 }
 

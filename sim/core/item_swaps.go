@@ -125,9 +125,7 @@ func (character *Character) RegisterItemSwapCallback(slots []proto.ItemSlot, cal
 		return
 	}
 
-	if (character.Env != nil) && character.Env.IsFinalized() {
-		panic("Tried to add a new item swap callback for slots in a finalized environment!")
-	}
+	character.refuseOnceFinalized("Tried to add a new item swap callback for slots in a finalized environment!")
 
 	for _, slot := range slots {
 		character.ItemSwap.onItemSwapCallbacks[slot] = append(character.ItemSwap.onItemSwapCallbacks[slot], callback)
@@ -140,9 +138,7 @@ func (character *Character) RegisterWeaponChangeCallback(callback func(*Simulati
 		return
 	}
 
-	if (character.Env != nil) && character.Env.IsFinalized() {
-		panic("Tried to add a new weapon change callback in a finalized environment!")
-	}
+	character.refuseOnceFinalized("Tried to add a new weapon change callback in a finalized environment!")
 
 	character.ItemSwap.onWeaponChange = append(character.ItemSwap.onWeaponChange, callback)
 }
@@ -467,9 +463,10 @@ func (swap *ItemSwap) swapItem(sim *Simulation, slot proto.ItemSlot, isPrepull b
 			if !isReset && !isPrepull {
 				character.AutoAttacks.EnableMeleeSwing(sim)
 			}
-			// An off hand first equipped before the pull opens as one held from the start does.
-			if isPrepull && character.AutoAttacks.IsDualWielding && character.AutoAttacks.OffhandSwingAt() == NeverExpires {
-				character.AutoAttacks.resetOffHandSwing()
+			if !character.AutoAttacks.IsDualWielding {
+				character.AutoAttacks.SetOffhandSwingAt(NeverExpires) // No swing is due, so the next attack is the main hand's.
+			} else if isPrepull {
+				character.AutoAttacks.resetOffHandSwing() // Opens as an off hand held from the start does.
 			}
 			character.PseudoStats.CanBlock = character.OffHand().WeaponType == proto.WeaponType_WeaponTypeShield
 		}
