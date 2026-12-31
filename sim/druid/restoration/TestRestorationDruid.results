@@ -57,8 +57,8 @@ character_stats_results: {
 dps_results: {
  key: "TestRestorationDruid-RaidHealing10"
  value: {
-  tps: 506.886
-  dtps: 9.78495
+  tps: 506.90936
+  dtps: 10.36246
   hps: 1143.97584
  }
 }
@@ -66,7 +66,7 @@ dps_results: {
  key: "TestRestorationDruid-TankHealing10"
  value: {
   tps: 478.54437
-  dtps: 9.78495
+  dtps: 10.36246
   hps: 953.43912
  }
 }
